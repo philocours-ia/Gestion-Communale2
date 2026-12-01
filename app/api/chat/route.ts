@@ -4,7 +4,7 @@ import {
   createUIMessageStreamResponse,
   type UIMessage,
 } from "ai";
-import { createClient } from "@/lib/supabase/server";
+import { createVerifiedSupabaseContext } from "@/lib/supabase/context";
 import { getAssistantProfileInstructions, getExpertiseForRequest } from "@/lib/agents/expertise-modules";
 import { resolveConversationEngine, SUPPORTED_GEMINI_MODELS } from "@/lib/agents/conversation-engines";
 
@@ -90,11 +90,13 @@ function getGeminiErrorMessage(error: unknown, modelName: string) {
 }
 
 export async function POST(req: Request) {
-  const supabase = await createClient();
-  if (!supabase) return Response.json({ error: "Supabase n'est pas configuré." }, { status: 503 });
-
-  const { data: { user }, error: authError } = await supabase.auth.getUser();
-  if (authError || !user) return Response.json({ error: "Connexion requise." }, { status: 401 });
+  const { data: authContext, error: authError } = await createVerifiedSupabaseContext();
+  if (authError || !authContext) {
+    return Response.json({ error: "Connexion requise ou session invalide." }, { status: 401 });
+  }
+  const supabase = authContext.supabase;
+  const userId = String(authContext.userClaims.id ?? authContext.userClaims.sub ?? "");
+  if (!userId) return Response.json({ error: "Identité utilisateur invalide." }, { status: 401 });
 
   const requestPayload = await req.json().catch(() => null);
   const allowedAssistantIds = new Set([
@@ -163,7 +165,7 @@ export async function POST(req: Request) {
 
   let felixOperationalContext = "";
   if (isFelixRequest) {
-    const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
+    const { data: profile } = await supabase.from("profiles").select("role").eq("id", userId).maybeSingle();
     const isManager = ["owner", "admin", "editor"].includes(profile?.role ?? "");
     const asksAccounting = /(comptab|recette|dépense|depense|bilan|trésorerie|tresorerie|paiement|MVola)/i.test(latestUserText);
     const asksStudents = /(inscrit|inscription|élève|eleve|apprenant|suivi|assiduité|assiduite|progression|présence|presence)/i.test(latestUserText);
@@ -201,7 +203,7 @@ export async function POST(req: Request) {
     } else if (!isManager && /(mon suivi|mes progrès|mes progres|ma progression|mes résultats|mes resultats)/i.test(latestUserText)) {
       const { data: progress } = await (supabase as any).from("education_progress")
         .select("activity_type,mastery_status,score,max_score,feedback,created_at")
-        .eq("student_user_id", user.id).order("created_at", { ascending: false }).limit(60);
+        .eq("student_user_id", userId).order("created_at", { ascending: false }).limit(60);
       felixOperationalContext = "SUIVI DE L'APPRENANT CONNECTÉ : " + JSON.stringify(progress ?? []) + ". Présentez uniquement le suivi du compte connecté.";
     }
   }
