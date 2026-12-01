@@ -1,19 +1,14 @@
-# Extensions Smart Akademia — non activées
+# Statut de l'extension Smart Akademia
 
-Source additionnelle : `philocours-ia/smart-akademia-school`, branche `feature/mvola-merchant-payments`, commit `40a485e45e5eea5c3855abff6e7532f6a10d752c`.
+Source : branche `feature/mvola-merchant-payments`, commit `40a485e45e5eea5c3855abff6e7532f6a10d752c`.
 
-Cette branche diverge de la branche stabilisée retenue pour le portail. Les composants suivants sont archivés ici pour conserver la totalité du travail additionnel :
-- `site/portal-resilience.js`
-- `site/teacher-adhesion-terms.js`
-- `site/service-worker.js` (version de cette branche)
-- `supabase/functions/mvola-payments/index.ts`
-- `supabase/migrations/14_MVOLA_MERCHANT_PAYMENTS.sql`
-- les quatre documents décrivant l'intégration, la recette, la vérification des portails et les conditions d'adhésion des enseignants.
+## Activé dans la copie runtime
+- `site/portal-resilience.js` est copié sous `public/smart-akademia/portal-resilience.js` et injecté après `role-portal.js` par le service worker v20.
+- `site/teacher-adhesion-terms.js` est copié sous `public/smart-akademia/teacher-adhesion-terms.js` et injecté par le même mécanisme. Il impose le consentement explicite aux conditions d'adhésion enseignant (cotisation annoncée de 5 000 Ar/mois) avant de laisser soumettre une candidature. Il ne collecte ni ne confirme un paiement.
 
-## Pourquoi ce n'est pas activé
+## Conservé mais non activé
+Le module Merchant Pay côté serveur et sa migration sont archivés ici. La documentation source dit que le formulaire d'abonnement reste encore au parcours de preuve manuelle et qu'aucun bouton front-end ne déclenche la fonction Merchant Pay. Le contrat API et les secrets de compte marchand doivent être confirmés, puis la Sandbox testée.
 
-Le guide source précise que le parcours de paiement de `site/index.html` utilise encore les justificatifs manuels : aucun bouton d'appel Merchant Pay n'est relié au front-end. Il demande de confirmer le contrat API, les identifiants Sandbox et les réponses MVola, puis de tester les statuts avant de publier le nouveau parcours.
+La migration proposée s'appelle `14_MVOLA_MERCHANT_PAYMENTS.sql`, mais la branche de stabilisation utilise déjà `14_STABILISATION_MVOLA_ET_CANDIDATURES.sql`. Elle reste donc dans ce dossier d'extension, hors du répertoire actif `supabase/migrations/`.
 
-La migration Merchant Pay porte le numéro 14, alors que la branche stabilisée utilise déjà `14_STABILISATION_MVOLA_ET_CANDIDATURES.sql`. Le fichier Merchant Pay est donc conservé hors du répertoire actif `supabase/migrations/`. Avant son activation, il faudra l'examiner, le renuméroter après la migration 14, vérifier les prérequis sur le projet Supabase Smart Akademia et effectuer une recette complète.
-
-Les secrets MVola et Supabase service-role restent exclusivement côté serveur. Aucun secret n'est inclus dans ce snapshot.
+Aucun secret MVola n'est inclus dans le dépôt. Aucune fonction n'a été déployée sur le projet Supabase Smart Akademia depuis cette session.
