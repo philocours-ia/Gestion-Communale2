@@ -11,7 +11,7 @@ La plateforme complète est conservée sous `public/smart-akademia/` et affiché
 - Dépôt source : https://github.com/philocours-ia/smart-akademia-school
 - Branche d'application retenue : `fix/role-stabilisation-2026-11-16`
 - Commit source : `24aca1c8c96ca8a30f736c63bb2fd81e0384731e`
-- Le commit de stabilisation est 23 commits devant `main) au moment de la comparaison et contient les migrations 12 et 14 ainsi que les derniers correctifs des rôles. La branche `main) était en retard et son inventaire ne contenait pas le fichier de migration 12 annoncé par sa documentation.
+- Le commit de stabilisation était 23 commits devant `main` au moment de la comparaison et contient les migrations 12 et 14 ainsi que les derniers correctifs des rôles. La branche `main` était en retard et son inventaire ne contenait pas le fichier de migration 12 annoncé par sa documentation.
 - Copie source complète versionnée : `integrations/smart-akademia-school/upstream-fix-2026-11-16/`.
 - Portail servi par Next/Vercel : `public/smart-akademia/`.
 
@@ -25,7 +25,7 @@ La charte graphique MVola en PDF (18,4 Mo) est conservée comme ressource amont 
 - Dépôt photo d'identité, preuve du droit annuel d'inscription et identifiant de transaction.
 - Portail des élèves en attente ou refusés, consultation du dossier et nouvelle soumission sur le même compte.
 - Ouverture du portail élève complet après approbation administrative.
-- Ticket d'accès, état de l'abonnement, rappels d'échéance, progression personnelle et suivi par cours/leçon.
+- Ticket d'accès à six chiffres, état de l'abonnement, rappels lorsque l'échéance approche (notamment à 7 jours), progression personnelle et suivi par cours/leçon.
 
 ### Parcours scolaires et cours
 - Référentiel de contenus PE/RAPE, parcours par classe/série et calendrier de publication.
@@ -51,10 +51,10 @@ La charte graphique MVola en PDF (18,4 Mo) est conservée comme ressource amont 
 - Pièces privées d'identité, diplômes et justificatifs requis selon le rôle.
 - Stockage temporaire des preuves dans IndexedDB avant la première session, puis transfert vers les buckets privés Supabase ; IndexedDB n'est pas un coffre chiffré.
 - Portail candidat avec suivi du dossier et statut de décision.
-- Portail enseignant : affectations, agenda, progression des élèves des séries autorisées, ressources à déposer, finances, demandes de congé/remplacement/démission et messagerie.
-- Portail partenaire : adhésion, engagements, cotisations, justificatifs, historique, statut du ticket et accès d'audit selon les conditions d'activation.
+- Portail enseignant : affectations, agenda, progression des élèves des séries autorisées (dont les trois meilleurs résultats enregistrés), ressources à déposer, finances, demandes de congé/remplacement/démission et messagerie. Un remplacement doit être effectué par un enseignant approuvé partageant au moins une série de l'affectation.
+- Portail partenaire : adhésion, engagements, cotisations, justificatifs, historique, statut du ticket à six chiffres et accès d'audit uniquement si la cotisation est active et le ticket valide.
 - Portail promoteur : code/lien de parrainage, élèves référés, commissions, demandes financières et messagerie.
-- Contrôle nominatif du compte MVola des candidats professionnels, déclaration de propriété et vérification administrative avant approbation (migrations 13 et 14 de la branche stabilisée).
+- Contrôle nominatif du compte MVola des candidats professionnels, déclaration de propriété et vérification administrative avant approbation (migrations 13 et 14 de la branche stabilisée). L'administrateur utilise une allowlist dédiée et le parcours source impose un changement de mot de passe initial.
 
 ### Administration
 - Boîte unifiée de validation des inscriptions élèves, candidatures professionnelles et cotisations partenaires.
@@ -67,9 +67,9 @@ La charte graphique MVola en PDF (18,4 Mo) est conservée comme ressource amont 
 - Vérification manuelle des coordonnées MVola professionnelles.
 
 ### Paiements et règles financières présents dans la branche stabilisée
-- Droit annuel d'inscription élève : 2 000 Ar, preuve et transaction à contrôler.
-- Abonnement cours : 15 000 Ar pour 30 jours ou 145 000 Ar pour l'année scolaire ; références et pièces justificatives requises.
-- Partenaire : engagement de 100 000 Ar par mois et preuve de cotisation.
+- Droit annuel d'inscription élève : 2 000 Ar, référence `AKADEMIA_DROIT`, preuve et transaction à contrôler.
+- Abonnement cours : 15 000 Ar pour 30 jours ou 145 000 Ar pour l'année scolaire, référence `AKADEMIA` ; preuves et références sont contrôlées. La formule annuelle doit utiliser une vraie date de fin d'année scolaire.
+- Partenaire : engagement et cotisation de 100 000 Ar par mois, référence `FINANCEMENT` et preuve privée.
 - Promoteur : commission de 1 000 Ar par élève dont l'inscription est approuvée ; demande de retrait à partir de 30 000 Ar.
 - Enseignant : 6 000 Ar par journée de travail validée ; avances soumises au seuil et aux décisions prévus dans la base.
 - Les transferts MVola/Binance et la vérification des preuves restent des opérations humaines dans la branche stabilisée. La plateforme n'envoie pas automatiquement de fonds et n'interroge pas Merchant Pay dans cette version.
@@ -95,7 +95,9 @@ Le projet Supabase Smart Akademia identifié dans le code source n'est pas prés
 - aucune policy RLS, fonction RPC ou configuration Storage distante n'a été modifiée ;
 - les tests réels d'Auth, RLS, Storage, RPC et paiements restent à faire sur le projet Supabase Smart Akademia du propriétaire.
 
-Après déploiement Vercel, le propriétaire doit ajouter l'origine du déploiement aux URL autorisées de Supabase Auth (Site URL et Redirect URLs) dans le projet Smart Akademia. Conserver l'URL de production exacte et ajouter un motif de prévisualisation suffisamment restreint pour les tests. Les URLs de confirmation et de récupération doivent revenir vers l'application Smart Akademia sous `/smart-akademia/).
+Après déploiement Vercel, le propriétaire doit ajouter l'origine du déploiement aux URL autorisées de Supabase Auth (Site URL et Redirect URLs) dans le projet Smart Akademia.
+
+Le portail a été adapté pour envoyer les inscriptions élève et professionnelles vers l'URL actuelle du portail (`emailRedirectTo: window.location.href`) et pour préserver la page de réinitialisation. Configurez donc les URL exactes sous le sous-chemin, et non seulement la racine du domaine. Pour la production, définir comme Site URL `https://<domaine-de-production>/smart-akademia/index.html`, puis ajouter aux Redirect URLs les URL exactes de confirmation/récupération et un motif limité au sous-chemin, par exemple `https://<domaine-de-production>/smart-akademia/**`. Pour les previews Vercel, ajouter un motif de preview correspondant au compte/équipe et au même sous-chemin. Conserver l'URL de production exacte et ajouter un motif de prévisualisation suffisamment restreint pour les tests. Les URLs de confirmation et de récupération doivent revenir vers l'application Smart Akademia sous `/smart-akademia/).
 
 ## Branches et extensions conservées sans activation
 
