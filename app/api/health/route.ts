@@ -23,12 +23,16 @@ export function GET() {
     provider as (typeof SUPPORTED_PROVIDERS)[number]
   );
 
+  const supabaseReady = supabaseConfigured;
+  const aiReady = validProvider && providerConfigured;
+  const appReady = supabaseReady && aiReady;
+
   return NextResponse.json({
     app: "SYGEC-IA • OMNIA",
-    status: "ok",
+    status: appReady ? "ok" : "degraded",
     integrations: {
-      supabase: supabaseConfigured ? "configured" : "pending",
-      ai: providerConfigured ? "configured" : "pending",
+      supabase: supabaseReady ? "configured" : "pending",
+      ai: aiReady ? "configured" : "pending",
     },
     provider: validProvider ? provider : "invalid",
     model:
