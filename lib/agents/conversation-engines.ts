@@ -4,7 +4,7 @@ export type ConversationEngineConfig = {
   id: string;
   assistantId: string;
   label: string;
-  provider: "google";
+  provider: "google" | "anthropic";
   model: string;
   envOverrideKey: string;
   generationConfig: {
@@ -15,6 +15,14 @@ export type ConversationEngineConfig = {
 };
 
 export const DEFAULT_HYDROGEN_MODEL = "gemini-4-hydrogen";
+export const DEFAULT_ANTHROPIC_MODEL = "claude-sonnet-5-5";
+
+export const SUPPORTED_ANTHROPIC_MODELS = new Set<string>([
+  "claude-fable-5-2",
+  "claude-opus-5-5",
+  "claude-sonnet-5-5",
+  "claude-haiku-5-5",
+]);
 
 export const SUPPORTED_GEMINI_MODELS = new Set<string>([
   "gemini-4-hydrogen",
@@ -167,14 +175,41 @@ const BASE_ENGINES: Record<string, ConversationEngineConfig> = {
   },
 };
 
+function parseConversationProvider(value: string | undefined): "google" | "anthropic" | undefined {
+  const normalized = value?.trim().toLowerCase();
+  return normalized === "google" || normalized === "anthropic" ? normalized : undefined;
+}
+
+function modelMatchesProvider(provider: "google" | "anthropic", model: string): boolean {
+  return provider === "google"
+    ? SUPPORTED_GEMINI_MODELS.has(model)
+    : SUPPORTED_ANTHROPIC_MODELS.has(model);
+}
+
 export function resolveConversationEngine(
   assistantId: string = "workspace",
   assistantIntent?: string
 ): ConversationEngineConfig {
   const base = BASE_ENGINES[assistantId] ?? BASE_ENGINES.workspace;
-  const globalDefault = process.env.MIA_MODEL || DEFAULT_HYDROGEN_MODEL;
-  const perAssistantOverride = process.env[base.envOverrideKey];
-  const resolvedModel = (perAssistantOverride || globalDefault).trim();
+  const globalProvider = parseConversationProvider(process.env.MIA_PROVIDER) ?? "google";
+  const providerAlias = assistantId === "workspace"
+    ? "OMNIA"
+    : assistantId === "education"
+      ? "FELIX"
+      : assistantId.toUpperCase();
+  const provider = parseConversationProvider(
+    process.env[`MIA_PROVIDER_${providerAlias}`]
+  ) ?? globalProvider;
+
+  const globalModel = process.env.MIA_MODEL?.trim();
+  const perAssistantModel = process.env[base.envOverrideKey]?.trim();
+  const providerDefaultModel = provider === "anthropic"
+    ? DEFAULT_ANTHROPIC_MODEL
+    : DEFAULT_HYDROGEN_MODEL;
+  const modelCandidate = perAssistantModel || globalModel;
+  const resolvedModel = modelCandidate && modelMatchesProvider(provider, modelCandidate)
+    ? modelCandidate
+    : providerDefaultModel;
 
   const requestedGenerationConfig =
     assistantId === "mia" && assistantIntent === "civil"
@@ -189,6 +224,7 @@ export function resolveConversationEngine(
   const generationConfig = {
     ...requestedGenerationConfig,
     thinking_level:
+      provider === "google" &&
       resolvedModel === "gemini-4-carbon" &&
       requestedGenerationConfig.thinking_level === "xhigh"
         ? "high" as ThinkingLevel
@@ -197,6 +233,7 @@ export function resolveConversationEngine(
 
   return {
     ...base,
+    provider,
     model: resolvedModel,
     generationConfig,
   };
@@ -206,6 +243,7 @@ export function listConversationEngines(): Array<{
   assistantId: string;
   engineId: string;
   label: string;
+  provider: "google" | "anthropic";
   model: string;
   thinkingLevel: ThinkingLevel;
 }> {
@@ -215,6 +253,7 @@ export function listConversationEngines(): Array<{
       assistantId: engine.assistantId,
       engineId: engine.id,
       label: engine.label,
+      provider: engine.provider,
       model: engine.model,
       thinkingLevel: engine.generationConfig.thinking_level,
     };

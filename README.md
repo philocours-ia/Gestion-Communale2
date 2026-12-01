@@ -52,12 +52,17 @@ Variables publiques nécessaires :
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
 
-Moteur IA côté serveur :
-- `MIA_PROVIDER`
-- `MIA_MODEL`
-- `OPENAI_API_KEY` ou `ANTHROPIC_API_KEY`
+Moteur conversationnel côté serveur :
+- `MIA_PROVIDER=google` ou `MIA_PROVIDER=anthropic` sélectionne le fournisseur global.
+- `MIA_MODEL` définit le modèle global, à condition que son identifiant corresponde au fournisseur.
+- `GOOGLE_API_KEY` est nécessaire pour Gemini.
+- `ANTHROPIC_API_KEY` est nécessaire pour Claude.
+- Les variables facultatives `MIA_PROVIDER_OMNIA`, `MIA_PROVIDER_MIORA`, `MIA_PROVIDER_FELIX`, `MIA_PROVIDER_MIA`, etc. permettent de choisir le fournisseur d'un assistant sans modifier les autres.
+- Les variables `MIA_MODEL_OMNIA`, `MIA_MODEL_MIORA`, `MIA_MODEL_FELIX`, etc. permettent de personnaliser le modèle de chaque assistant.
 
-Les clés fournisseur restent des secrets Vercel côté serveur et ne doivent jamais être ajoutées au dépôt. Tant qu’aucune clé de fournisseur n’est configurée, le statut de l’IA demeure en attente et les conversations ne peuvent pas produire de réponse.
+Le fournisseur Google conserve Gemini 4 Hydrogen par défaut. Le fournisseur Anthropic utilise Claude Sonnet 5.5 par défaut. Le code utilise le SDK TypeScript officiel `@anthropic-ai/sdk` et diffuse les réponses Claude dans le même flux conversationnel que Gemini. Les identifiants et les prompts métier restent indépendants du fournisseur.
+
+Les clés fournisseur doivent être enregistrées comme secrets côté serveur dans Vercel; elles ne doivent jamais être copiées dans le navigateur ni ajoutées au dépôt. Le point de santé indique si les moteurs sont configurés. Une clé absente entraîne une réponse d'erreur explicite plutôt qu'une tentative d'appel non authentifiée.
 
 Le domaine `https://sygec-ia.vercel.app` doit être ajouté dans Supabase Auth comme Site URL et URL de redirection autorisée vers `/auth/callback`.
 
