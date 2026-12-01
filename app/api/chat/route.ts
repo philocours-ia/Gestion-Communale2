@@ -95,8 +95,11 @@ export async function POST(req: Request) {
     return Response.json({ error: "Connexion requise ou session invalide." }, { status: 401 });
   }
   const supabase = authContext.supabase;
-  const userId = String(authContext.userClaims.id ?? authContext.userClaims.sub ?? "");
-  if (!userId) return Response.json({ error: "Identité utilisateur invalide." }, { status: 401 });
+  const verifiedUserClaims = authContext.userClaims;
+  const userId = verifiedUserClaims?.id;
+  if (!userId) {
+    return Response.json({ error: "Identité utilisateur invalide." }, { status: 401 });
+  }
 
   const requestPayload = await req.json().catch(() => null);
   const allowedAssistantIds = new Set([
