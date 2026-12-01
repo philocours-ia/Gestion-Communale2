@@ -1,3 +1,5 @@
+> **Document d'archive — 1er décembre 2026.** Ce document décrit le prototype historique MIORA/CTD et ses options d'origine. Il ne représente pas la liste des fonctions actuellement activées dans OMNIA. Les demandes d'actes de naissance sont désormais orientées vers MIA, qui ne traite pas les actes de mariage, décès ou adoption. Les paiements historiques et l'état civil express ne sont pas activés par ce document. La migration actuelle et les limites connues sont décrites dans `docs/MIA/INTEGRATION_STATUS.md`.
+
 # Migration de MIORA vers OMNIA — état des travaux
 
 Date de l'audit : 23 novembre 2026
