@@ -47,13 +47,13 @@ La charte graphique MVola en PDF (18,4 Mo) est conservée comme ressource amont 
 - Rubrique « Qui sommes-nous ? ».
 
 ### Candidats et professionnels
-- Formulaires de candidature pour enseignants, partenaires et promoteurs.
+- Formulaires de candidature pour enseignants, partenaires et promoteurs. Le formulaire enseignant exige désormais l'acceptation explicite des conditions d'adhésion et de la cotisation mensuelle annoncée de 5 000 Ar ; un refus ou l'absence de choix bloque la soumission de la candidature.
 - Pièces privées d'identité, diplômes et justificatifs requis selon le rôle.
 - Stockage temporaire des preuves dans IndexedDB avant la première session, puis transfert vers les buckets privés Supabase ; IndexedDB n'est pas un coffre chiffré.
 - Portail candidat avec suivi du dossier et statut de décision.
 - Portail enseignant : affectations, agenda, progression des élèves des séries autorisées (dont les trois meilleurs résultats enregistrés), ressources à déposer, finances, demandes de congé/remplacement/démission et messagerie. Un remplacement doit être effectué par un enseignant approuvé partageant au moins une série de l'affectation.
 - Portail partenaire : adhésion, engagements, cotisations, justificatifs, historique, statut du ticket à six chiffres et accès d'audit uniquement si la cotisation est active et le ticket valide.
-- Portail promoteur : code/lien de parrainage, élèves référés, commissions, demandes financières et messagerie.
+- Portail promoteur : code/lien de parrainage, élèves référés, commissions, demandes financières et messagerie. Le correctif de résilience garde ces panneaux indépendants : une requête en erreur est signalée sans masquer les autres ; une demande de retrait est désactivée si le solde n'a pas pu être confirmé.
 - Contrôle nominatif du compte MVola des candidats professionnels, déclaration de propriété et vérification administrative avant approbation (migrations 13 et 14 de la branche stabilisée). L'administrateur utilise une allowlist dédiée et le parcours source impose un changement de mot de passe initial.
 
 ### Administration
@@ -72,7 +72,7 @@ La charte graphique MVola en PDF (18,4 Mo) est conservée comme ressource amont 
 - Partenaire : engagement et cotisation de 100 000 Ar par mois, référence `FINANCEMENT` et preuve privée.
 - Promoteur : commission de 1 000 Ar par élève dont l'inscription est approuvée ; demande de retrait à partir de 30 000 Ar.
 - Enseignant : 6 000 Ar par journée de travail validée ; avances soumises au seuil et aux décisions prévus dans la base.
-- Les transferts MVola/Binance et la vérification des preuves restent des opérations humaines dans la branche stabilisée. La plateforme n'envoie pas automatiquement de fonds et n'interroge pas Merchant Pay dans cette version.
+- Les transferts MVola/Binance et la vérification des preuves restent des opérations humaines dans la branche stabilisée. La plateforme n'envoie pas automatiquement de fonds et n'interroge pas Merchant Pay dans cette version. Le correctif de portail résilient et le consentement d'adhésion enseignant sont actifs dans la copie runtime ; ils sont injectés par le service worker v20.
 
 ## Structure technique livrée
 
@@ -99,16 +99,19 @@ Après déploiement Vercel, le propriétaire doit ajouter l'origine du déploiem
 
 Le portail a été adapté pour envoyer les inscriptions élève et professionnelles vers l'URL actuelle du portail (`emailRedirectTo: window.location.href`) et pour préserver la page de réinitialisation. Configurez donc les URL exactes sous le sous-chemin, et non seulement la racine du domaine. Pour la production, définir comme Site URL `https://<domaine-de-production>/smart-akademia/index.html`, puis ajouter aux Redirect URLs les URL exactes de confirmation/récupération et un motif limité au sous-chemin, par exemple `https://<domaine-de-production>/smart-akademia/**`. Pour les previews Vercel, ajouter un motif de preview correspondant au compte/équipe et au même sous-chemin. Conserver l'URL de production exacte et ajouter un motif de prévisualisation suffisamment restreint pour les tests. Les URLs de confirmation et de récupération doivent revenir vers l'application Smart Akademia sous `/smart-akademia/).
 
-## Branches et extensions conservées sans activation
+## Extensions issues de la branche Merchant Pay
 
-La branche `feature/mvola-merchant-payments` est divergente de la branche stabilisée. Ses compléments sont archivés sous `integrations/smart-akademia-school/extensions/mvola-merchant-payments/` :
-- résilience des panneaux des portails ;
-- conditions d'adhésion enseignant (cotisation mensuelle de 5 000 Ar, acceptation obligatoire) ;
-- Edge Function MVola Merchant Pay ;
-- migration SQL MVola Merchant Payments ;
-- documentation d'intégration et de recette.
+La branche divergente `feature/mvola-merchant-payments` a été conservée sous `integrations/smart-akademia-school/extensions/mvola-merchant-payments/`. Deux modules front-end sont intégrés à la copie runtime :
+- `portal-resilience.js) : les panneaux indépendants du portail promoteur continuent de s'afficher lorsqu'une requête échoue ; les erreurs sont visibles et les demandes financières sont bloquées si le solde ne peut pas être vérifié.
+- `teacher-adhesion-terms.js) : ajoute les conditions d'adhésion enseignant (cotisation annoncée de 5 000 Ar par mois) et requiert le choix « J'accepte » pour poursuivre. Le refus ou l'absence de réponse bloque la candidature. Ce module ne débite ni ne confirme un paiement.
 
-Cette extension n'est pas activée : le document source indique que l'écran d'abonnement conserve encore le parcours de preuve manuelle, que le bouton Merchant Pay n'est pas raccordé à l'interface et que les appels Sandbox/API doivent être vérifiés. En outre, son fichier de migration porte le numéro 14, qui est déjà utilisé par la migration de stabilisation MVola de la branche retenue. Il est donc rangé hors de `supabase/migrations/` actif. Avant toute activation future, il faudra revoir le parcours, le contrat MVola, le séquencement de migration et les tests Sandbox.
+Le moteur MVola Merchant Pay et sa migration SQL restent archivés, non activés :
+- Edge Function `supabase/functions/mvola-payments/index.ts) ;
+- proposition de migration `14_MVOLA_MERCHANT_PAYMENTS.sql) ;
+- documentation et recette Sandbox.
+
+Le guide source précise que l'écran d'abonnement utilise encore la preuve manuelle et qu'aucun bouton Merchant Pay n'est raccordé au front-end. L'intégration doit être testée en Sandbox et les paramètres API confirmés avant de connecter le paiement. La migration proposée porte le numéro 14, déjà occupé par `14_STABILISATION_MVOLA_ET_CANDIDATURES.sql` dans la branche stabilisée : elle est donc stockée hors du répertoire actif `supabase/migrations/`. Avant activation, il faudra la renuméroter après la migration 14, contrôler les prérequis et faire une recette complète.
+
 
 ## Limites et points à vérifier avant la production
 
