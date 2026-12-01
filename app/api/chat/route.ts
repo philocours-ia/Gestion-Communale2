@@ -289,7 +289,10 @@ export async function POST(req: Request) {
       let hasText = false;
 
       if (engine.provider === "openai") {
-        const client = new OpenAI({ apiKey });
+        const client = new OpenAI({
+          apiKey,
+          project: process.env.OPENAI_PROJECT_ID || undefined,
+        });
         const responseStream = await client.responses.create({
           model: engine.model,
           instructions,
