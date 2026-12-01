@@ -304,7 +304,10 @@ export default function MioraWorkspace({ onAsk, storageScope }: { onAsk: (prompt
   return <section className="miora-workspace">
     <div className="miora-workspace-header">
       <div className="miora-heading-brand"><span className="miora-brand-mark">⌂</span><div><p className="eyebrow">INTELLIGENCE SPÉCIALISÉE · COLLECTIVITÉS TERRITORIALES</p><h2>MIORA <span>Gestion communale & CTD</span></h2><p className="miora-subline">L’espace métier reprend progressivement l’organisation fonctionnelle du prototype historique.</p></div></div>
-      <button className="miora-export-button" type="button" onClick={exportBackup}>Exporter les brouillons ↓</button>
+      <div className="miora-header-actions">
+        <a className="miora-export-button" href="/gestion-communale.html" target="_blank" rel="noopener noreferrer" title="Prototype historique : données séparées et non synchronisées avec les brouillons MIORA.">Ancienne interface ↗</a>
+        <button className="miora-export-button" type="button" onClick={exportBackup}>Exporter les brouillons ↓</button>
+      </div>
     </div>
     <div className="miora-status-strip"><span className="miora-status-dot"/><strong>{ready ? "Espace local prêt" : "Chargement des brouillons…"}</strong><span>Enregistrement automatique sur cet appareil</span><span className="miora-status-separator">•</span><span>{store.records.length} saisie(s)</span></div>
     <div className="miora-summary-grid">
