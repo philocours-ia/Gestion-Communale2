@@ -1,17 +1,51 @@
-const CACHE_NAME = 'smart-akademia-school-shell-v19-omnia-embed';
+const CACHE_NAME = 'smart-akademia-school-shell-v20-omnia-integration';
 const APP_SHELL = [
   './', './index.html', './administration.html',
   './role-portal.js?v=19-omnia-embed',
+  './teacher-adhesion-terms.js', './portal-resilience.js',
   './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
   './icons/apple-touch-icon.png', './icons/favicon-32.png',
   './assets/smart-akademia-emblem.webp', './assets/smart-akademia-logo-complet.webp'
 ];
 
+async function injectClientExtensions(response) {
+  if (!response || !response.ok) return response;
+  const contentType = response.headers.get('Content-Type') || '';
+  if (!contentType.toLowerCase().includes('text/html')) return response;
+
+  let html = await response.text();
+  const scripts = [
+    '<script src="./teacher-adhesion-terms.js" defer></script>',
+    '<script src="./portal-resilience.js" defer></script>',
+  ];
+  for (const script of scripts) {
+    const src = script.match(/src="([^"]+)"/)?.[1];
+    if (src && !html.includes(src)) {
+      html = /<\/body\s*>/i.test(html)
+        ? html.replace(/<\/body\s*>/i, `${script}</body>`)
+        : `${html}${script}`;
+    }
+  }
+
+  const headers = new Headers(response.headers);
+  headers.delete('Content-Length');
+  headers.delete('Content-Encoding');
+  return new Response(html, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(APP_SHELL))
-      .then(() => self.skipWaiting())
+      .then(async cache => {
+        await cache.addAll(APP_SHELL);
+        const index = await cache.match('./index.html');
+        if (index) await cache.put('./index.html', await injectClientExtensions(index));
+        await self.skipWaiting();
+      })
   );
 });
 
@@ -39,14 +73,14 @@ self.addEventListener('fetch', event => {
       && (url.pathname.endsWith('/') || url.pathname.endsWith('/index.html'));
 
     event.respondWith(
-      fetch(request).then(response => {
-        // Seule la véritable page d'accueil peut remplacer le cache index.html.
-        // Une navigation vers administration.html ou une autre URL ne l'écrase plus.
-        if (response.ok && isMainShell) {
-          const copy = response.clone();
+      fetch(request).then(async response => {
+        if (!isMainShell) return response;
+        const enhanced = await injectClientExtensions(response);
+        if (enhanced.ok) {
+          const copy = enhanced.clone();
           caches.open(CACHE_NAME).then(cache => cache.put('./index.html', copy));
         }
-        return response;
+        return enhanced;
       }).catch(() => caches.match(request).then(cached => cached || caches.match('./index.html')))
     );
     return;
