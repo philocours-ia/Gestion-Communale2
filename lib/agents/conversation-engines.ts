@@ -60,7 +60,7 @@ const BASE_ENGINES: Record<string, ConversationEngineConfig> = {
   maths: {
     id: "engine-miora-maths",
     assistantId: "maths",
-    label: "MIORA · Mathématiques",
+    label: "FELIX · Mathématiques Terminale T12",
     provider: "google",
     model: DEFAULT_HYDROGEN_MODEL,
     envOverrideKey: "MIA_MODEL_MATHS",
@@ -99,7 +99,7 @@ const BASE_ENGINES: Record<string, ConversationEngineConfig> = {
   mia: {
     id: "engine-mia",
     assistantId: "mia",
-    label: "MIA · Philosophie & Rédaction",
+    label: "MIA · Actes de naissance et accompagnement citoyen",
     provider: "google",
     model: DEFAULT_HYDROGEN_MODEL,
     envOverrideKey: "MIA_MODEL_MIA",
