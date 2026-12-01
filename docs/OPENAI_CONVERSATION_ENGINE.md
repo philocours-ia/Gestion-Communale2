@@ -34,6 +34,7 @@ Dans les variables d'environnement du projet Vercel `sygec-ia`, ajouter :
 | Nom | Valeur |
 | --- | --- |
 | `OPENAI_API_KEY` | Clé API créée et conservée par le responsable du compte |
+| `OPENAI_PROJECT_ID` | Identifiant de projet `proj_…` fourni par le responsable du compte |
 | `OPENAI_MODEL` | `gpt-6.2-sol` |
 | `MIA_PROVIDER` | `openai` |
 
@@ -84,3 +85,8 @@ Prévoir un plafond de dépenses adapté et contrôler régulièrement l'usage.
 L'intégration du code ne signifie pas que l'API est déjà activée : la clé
 OPENAI_API_KEY et le basculement de `MIA_PROVIDER` restent à configurer dans
 l'espace Vercel par le responsable autorisé.
+
+
+L'identifiant de projet seul ne permet pas d'authentifier l'API. Le SDK
+OpenAI reçoit cet identifiant via l'option `project`; il faut aussi une clé
+API secrète `OPENAI_API_KEY` issue de ce projet. Ne pas confondre les deux.
