@@ -3408,7 +3408,7 @@
                 });
                 const { data, error } = await supabaseClient.auth.signUp({
                     email, password,
-                    options: { data: { full_name: name, phone, series, role: 'student', referral_code: (document.getElementById('register-referral')?.value || '').trim().toUpperCase() || null } }
+                    options: { emailRedirectTo: window.location.href, data: { full_name: name, phone, series, role: 'student', referral_code: (document.getElementById('register-referral')?.value || '').trim().toUpperCase() || null } }
                 });
                 if (error) throw error;
                 accountCreated = !!data.user;
@@ -4725,7 +4725,7 @@
             showAuthPanel('login');
         };
     </script>
-<script src="./role-portal.js?v=18-role-stability-mvola"></script>
+<script src="./role-portal.js?v=19-omnia-embed"></script>
 <script>
         if ('serviceWorker' in navigator && window.isSecureContext) {
             window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(err => console.warn('Service worker non installé :', err)));
