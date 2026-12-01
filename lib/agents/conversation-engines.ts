@@ -1,10 +1,11 @@
 export type ThinkingLevel = "low" | "medium" | "high" | "xhigh";
+export type ModelProvider = "google" | "openai";
 
 export type ConversationEngineConfig = {
   id: string;
   assistantId: string;
   label: string;
-  provider: "google";
+  provider: ModelProvider;
   model: string;
   envOverrideKey: string;
   generationConfig: {
@@ -15,15 +16,23 @@ export type ConversationEngineConfig = {
 };
 
 export const DEFAULT_HYDROGEN_MODEL = "gemini-4-hydrogen";
+export const DEFAULT_OPENAI_MODEL = "gpt-6.2-sol";
 
 export const SUPPORTED_GEMINI_MODELS = new Set<string>([
   "gemini-4-hydrogen",
   "gemini-4-carbon",
 ]);
 
+export const SUPPORTED_OPENAI_MODELS = new Set<string>([
+  "gpt-6.2-sol",
+  "gpt-6.2-astra",
+  "gpt-6.1-terra",
+  "gpt-6-luna",
+]);
+
 const BASE_ENGINES: Record<string, ConversationEngineConfig> = {
   workspace: {
-    id: "engine-omnia-hydrogen",
+    id: "engine-omnia",
     assistantId: "workspace",
     label: "OMNIA · Coordination",
     provider: "google",
@@ -36,7 +45,7 @@ const BASE_ENGINES: Record<string, ConversationEngineConfig> = {
     },
   },
   miora: {
-    id: "engine-miora-hydrogen",
+    id: "engine-miora",
     assistantId: "miora",
     label: "MIORA · Gestion communale & CTD",
     provider: "google",
@@ -49,7 +58,7 @@ const BASE_ENGINES: Record<string, ConversationEngineConfig> = {
     },
   },
   maths: {
-    id: "engine-miora-maths-hydrogen",
+    id: "engine-miora-maths",
     assistantId: "maths",
     label: "MIORA · Mathématiques",
     provider: "google",
@@ -62,7 +71,7 @@ const BASE_ENGINES: Record<string, ConversationEngineConfig> = {
     },
   },
   felix: {
-    id: "engine-felix-hydrogen",
+    id: "engine-felix",
     assistantId: "felix",
     label: "FELIX · Gestion pédagogique",
     provider: "google",
@@ -75,7 +84,7 @@ const BASE_ENGINES: Record<string, ConversationEngineConfig> = {
     },
   },
   education: {
-    id: "engine-education-hydrogen",
+    id: "engine-education",
     assistantId: "education",
     label: "FELIX · Référentiel T12",
     provider: "google",
@@ -88,7 +97,7 @@ const BASE_ENGINES: Record<string, ConversationEngineConfig> = {
     },
   },
   mia: {
-    id: "engine-mia-hydrogen",
+    id: "engine-mia",
     assistantId: "mia",
     label: "MIA · Philosophie & Rédaction",
     provider: "google",
@@ -101,7 +110,7 @@ const BASE_ENGINES: Record<string, ConversationEngineConfig> = {
     },
   },
   research: {
-    id: "engine-research-hydrogen",
+    id: "engine-research",
     assistantId: "research",
     label: "Recherche documentaire",
     provider: "google",
@@ -114,7 +123,7 @@ const BASE_ENGINES: Record<string, ConversationEngineConfig> = {
     },
   },
   library: {
-    id: "engine-library-hydrogen",
+    id: "engine-library",
     assistantId: "library",
     label: "Bibliothèque",
     provider: "google",
@@ -127,7 +136,7 @@ const BASE_ENGINES: Record<string, ConversationEngineConfig> = {
     },
   },
   documents: {
-    id: "engine-documents-hydrogen",
+    id: "engine-documents",
     assistantId: "documents",
     label: "Rédaction administrative",
     provider: "google",
@@ -140,7 +149,7 @@ const BASE_ENGINES: Record<string, ConversationEngineConfig> = {
     },
   },
   accounting: {
-    id: "engine-accounting-hydrogen",
+    id: "engine-accounting",
     assistantId: "accounting",
     label: "Comptabilité",
     provider: "google",
@@ -153,7 +162,7 @@ const BASE_ENGINES: Record<string, ConversationEngineConfig> = {
     },
   },
   history: {
-    id: "engine-history-hydrogen",
+    id: "engine-history",
     assistantId: "history",
     label: "Historique",
     provider: "google",
@@ -169,11 +178,27 @@ const BASE_ENGINES: Record<string, ConversationEngineConfig> = {
 
 export function resolveConversationEngine(
   assistantId: string = "workspace",
-  assistantIntent?: string
+  assistantIntent?: string,
 ): ConversationEngineConfig {
   const base = BASE_ENGINES[assistantId] ?? BASE_ENGINES.workspace;
-  const globalDefault = process.env.MIA_MODEL || DEFAULT_HYDROGEN_MODEL;
-  const perAssistantOverride = process.env[base.envOverrideKey];
+  const provider: ModelProvider =
+    (process.env.MIA_PROVIDER || "google").trim().toLowerCase() === "openai"
+      ? "openai"
+      : "google";
+
+  const globalDefault =
+    provider === "openai"
+      ? process.env.OPENAI_MODEL || DEFAULT_OPENAI_MODEL
+      : process.env.MIA_MODEL || DEFAULT_HYDROGEN_MODEL;
+
+  const openAIOverrideKey = base.envOverrideKey.replace(
+    "MIA_MODEL_",
+    "OPENAI_MODEL_",
+  );
+  const perAssistantOverride =
+    provider === "openai"
+      ? process.env[openAIOverrideKey]
+      : process.env[base.envOverrideKey];
   const resolvedModel = (perAssistantOverride || globalDefault).trim();
 
   const requestedGenerationConfig =
@@ -185,18 +210,20 @@ export function resolveConversationEngine(
         }
       : { ...base.generationConfig };
 
-  // Gemini 4 Carbon does not support XHIGH; Hydrogen does.
+  // Gemini 4 Carbon does not support XHIGH.
   const generationConfig = {
     ...requestedGenerationConfig,
     thinking_level:
+      provider === "google" &&
       resolvedModel === "gemini-4-carbon" &&
       requestedGenerationConfig.thinking_level === "xhigh"
-        ? "high" as ThinkingLevel
+        ? ("high" as ThinkingLevel)
         : requestedGenerationConfig.thinking_level,
   };
 
   return {
     ...base,
+    provider,
     model: resolvedModel,
     generationConfig,
   };
@@ -207,6 +234,7 @@ export function listConversationEngines(): Array<{
   engineId: string;
   label: string;
   model: string;
+  provider: ModelProvider;
   thinkingLevel: ThinkingLevel;
 }> {
   return Object.keys(BASE_ENGINES).map((assistantId) => {
@@ -216,6 +244,7 @@ export function listConversationEngines(): Array<{
       engineId: engine.id,
       label: engine.label,
       model: engine.model,
+      provider: engine.provider,
       thinkingLevel: engine.generationConfig.thinking_level,
     };
   });
