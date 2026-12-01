@@ -37,20 +37,20 @@ export default async function AdminPage() {
       <div style={{ maxWidth: "1120px", margin: "0 auto" }}>
         <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "20px", flexWrap: "wrap", marginBottom: "42px" }}>
           <div>
-            <div style={{ fontSize: "12px", letterSpacing: "0.16em", color: "#708078", fontWeight: 700 }}>MIA · ESPACE SÉCURISÉ</div>
+            <div style={{ fontSize: "12px", letterSpacing: "0.16em", color: "#708078", fontWeight: 700 }}>OMNIA · ESPACE ADMINISTRATEUR</div>
             <h1 style={{ fontSize: "clamp(30px, 4vw, 44px)", lineHeight: 1.1, margin: "12px 0 8px" }}>Administration</h1>
             <p style={{ margin: 0, color: "#66736c" }}>Centre de contrôle de votre écosystème d’intelligences spécialisées.</p>
           </div>
           <PageNavigation />
         </header>
 
-        <section style={{ ...cardStyle, background: "linear-gradient(120deg, #183d31, #28644d)", color: "#ffffff", border: 0, padding: "30px", marginBottom: "22px" }}>
+        <section style={{ ...cardStyle, background: "linear-gradient(120deg, #101a3c, #263b75)", color: "#ffffff", border: 0, padding: "30px", marginBottom: "22px" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "24px", flexWrap: "wrap" }}>
             <div>
               <div style={{ fontSize: "12px", letterSpacing: "0.14em", color: "#c6dfd0", fontWeight: 700 }}>ACCÈS {isOwner ? "PROPRIÉTAIRE" : "ADMINISTRATEUR"}</div>
               <h2 style={{ fontSize: "28px", margin: "12px 0 8px" }}>Bienvenue, {displayName}.</h2>
               <p style={{ color: "#e0ebe4", margin: 0, maxWidth: "660px", lineHeight: 1.65 }}>
-                Votre compte est reconnu par MIA avec le rôle {isOwner ? "Propriétaire" : "Administrateur"}. Les espaces actuellement disponibles vous sont accessibles.
+                Votre compte est reconnu par OMNIA avec le rôle {isOwner ? "Propriétaire" : "Administrateur"}. Les espaces actuellement disponibles vous sont accessibles.
               </p>
             </div>
             <div style={{ border: "1px solid rgba(255,255,255,.28)", borderRadius: "14px", padding: "14px 18px", minWidth: "150px" }}>
@@ -82,8 +82,8 @@ export default async function AdminPage() {
           <section style={cardStyle}>
             <div style={{ color: "#9a6a27", fontSize: "12px", fontWeight: 750, letterSpacing: ".12em" }}>04 · MOTEUR INTELLIGENT</div>
             <h3 style={{ margin: "12px 0 8px", fontSize: "19px" }}>Connexion IA</h3>
-            <p style={{ color: "#647169", lineHeight: 1.65, margin: 0 }}>L'interface de conversation existe, mais le moteur IA et la recherche documentaire ne sont pas encore raccordés.</p>
-            <div style={{ marginTop: "16px", color: "#94651f", fontWeight: 700, fontSize: "13px" }}>À connecter</div>
+            <p style={{ color: "#647169", lineHeight: 1.65, margin: 0 }}>L'interface de conversation et la recherche documentaire sont intégrées. Le fournisseur IA configuré est vérifié séparément par le contrôle de santé ; une clé fournisseur valide reste nécessaire pour répondre.</p>
+            <div style={{ marginTop: "16px", color: "#94651f", fontWeight: 700, fontSize: "13px" }}>Vérification requise</div>
           </section>
         </div>
 
