@@ -363,10 +363,11 @@ export async function POST(req: Request) {
           }
         }
       } else {
-        const client = new GoogleGenAI({
-          enterprise: true,
-          apiKey
-        });
+        // Gemini Developer API: API key issued from Google AI Studio.
+        // The Enterprise Agent Platform requires an explicit Cloud project/location
+        // or a separately configured Express-mode setup; this app currently uses
+        // the standard Developer API endpoint.
+        const client = new GoogleGenAI({ apiKey });
 
         const responseStream = await client.interactions.create({
           model: engine.model,
