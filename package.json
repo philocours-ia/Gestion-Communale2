@@ -16,7 +16,8 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "ai": "latest",
-    "@ai-sdk/react": "latest"
+    "@ai-sdk/react": "latest",
+    "openai": "7.66.0"
   },
   "devDependencies": {
     "@types/node": "22.15.30",
