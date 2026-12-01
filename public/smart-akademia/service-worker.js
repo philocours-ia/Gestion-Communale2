@@ -1,7 +1,7 @@
-const CACHE_NAME = 'smart-akademia-school-shell-v18-role-stability-mvola';
+const CACHE_NAME = 'smart-akademia-school-shell-v19-omnia-embed';
 const APP_SHELL = [
   './', './index.html', './administration.html',
-  './role-portal.js?v=18-role-stability-mvola',
+  './role-portal.js?v=19-omnia-embed',
   './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
   './icons/apple-touch-icon.png', './icons/favicon-32.png',
   './assets/smart-akademia-emblem.webp', './assets/smart-akademia-logo-complet.webp'
