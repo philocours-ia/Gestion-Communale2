@@ -98,9 +98,9 @@ export default function OmniaHome() {
           </Link>
           <Link className="omnia-service-card service-civil" href={links.mia}>
             <div className="omnia-service-top"><span className="omnia-service-icon"><Icon name="document"/></span><span className="omnia-service-code">03 / MIA</span></div>
-            <p className="omnia-service-kicker">ACCOMPAGNEMENT CITOYEN</p><h3>Demande d’Acte d’État Civil</h3>
-            <p className="omnia-service-description">Clarifier une démarche, préparer une demande et identifier les points à confirmer auprès de la commune.</p>
-            <span className="omnia-service-list"><b>✓</b> Naissance, mariage, décès <b>✓</b> Orientation</span>
+            <p className="omnia-service-kicker">ACCOMPAGNEMENT CITOYEN</p><h3>Demande d’acte de naissance</h3>
+            <p className="omnia-service-description">Préparer une demande de copie conforme, un nouvel acte de naissance ou une transcription de jugement supplétif, à faire vérifier par la commune.</p>
+            <span className="omnia-service-list"><b>✓</b> Actes de naissance <b>✓</b> Accompagnement</span>
             <span className="omnia-service-cta">Accéder à MIA <b>→</b></span>
           </Link>
         </div>
@@ -118,7 +118,7 @@ export default function OmniaHome() {
     {aboutOpen && <div className="omnia-modal-backdrop" role="presentation" onClick={()=>setAboutOpen(false)}><section className="omnia-about-modal" role="dialog" aria-modal="true" aria-labelledby="omnia-about-title" onClick={e=>e.stopPropagation()}>
       <button type="button" className="omnia-modal-close" onClick={()=>setAboutOpen(false)} aria-label="Fermer">×</button>
       <p className="omnia-eyebrow"><Icon name="spark"/> À PROPOS DE SYGEC-IA</p><h2 id="omnia-about-title">Un portail. Plusieurs compétences.</h2>
-      <p>OMNIA accueille les visiteurs et oriente chaque demande vers une intelligence spécialisée : MIORA pour la gestion des CTD, FELIX pour l’espace pédagogique Terminale T12, et MIA pour l’accompagnement citoyen et les demandes d’actes de naissance.</p>
+      <p>OMNIA accueille les visiteurs et oriente chaque demande vers une intelligence spécialisée : MIORA pour la gestion des CTD, FELIX pour l’espace pédagogique Terminale T12, et MIA pour l’accompagnement des demandes et la préparation des actes de naissance.</p>
       <p>Les assistants aident à organiser, expliquer et préparer. Les documents et actes officiels restent soumis au contrôle des autorités habilitées.</p>
       <Link href="/login" className="omnia-primary-action">Accéder à la plateforme <b>→</b></Link>
     </section></div>}
