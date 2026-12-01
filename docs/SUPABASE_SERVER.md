@@ -91,3 +91,55 @@ une autorisation d'accès à toutes les données.
 
 Aucune migration SQL ni modification des tables Supabase n'est requise pour
 cette intégration de vérification JWT.
+
+## Serveur MCP Supabase pour Claude Code
+
+Le fichier `.mcp.json` à la racine configure le serveur MCP hébergé de Supabase
+pour ce projet uniquement. Il est limité au projet `mbpbjfbsafmjxtqhavmy`.
+
+La configuration initiale est volontairement en lecture seule et n'active que
+les groupes `docs`, `database`, `debugging` et `development`. Le projet
+Supabase est utilisé par l'application déployée : cette précaution évite qu'un
+assistant puisse modifier directement les données, exécuter une migration,
+déployer une Edge Function ou créer/supprimer une branche de base de données
+depuis une connexion MCP générale.
+
+Le groupe `account` est inutile avec `project_ref`, car le mode projet
+désactive les outils de gestion du compte. Les groupes `functions`,
+`branching` et `notebooks` ne sont donc pas activés dans cette première
+configuration. Les opérations de développement qui modifient le schéma devront
+être réalisées sur un environnement de développement distinct, puis vérifiées
+avant toute application en production.
+
+### Authentification locale dans Claude Code
+
+Depuis un terminal ordinaire, à la racine du dépôt :
+
+```bash
+claude /mcp
+```
+
+Sélectionner le serveur `supabase`, choisir `Authenticate`, puis terminer
+l'autorisation OAuth dans le navigateur avec le compte Supabase qui possède le
+projet. Accepter ensuite le serveur de projet dans Claude Code si l'approbation
+est demandée. Vérifier son état avec :
+
+```bash
+claude mcp get supabase
+```
+
+L'autorisation OAuth est propre à l'environnement Claude Code de chaque
+développeur : elle ne se stocke pas dans Git et n'est pas partagée par le dépôt.
+
+### Skills Supabase facultatives
+
+Après avoir ouvert un terminal à la racine du dépôt, installer les instructions
+officielles pour les agents avec :
+
+```bash
+npx skills add supabase/agent-skills
+```
+
+Cette installation est locale au projet et ne remplace pas l'authentification
+MCP. Examiner les fichiers ajoutés avant de les committer.
+
