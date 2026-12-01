@@ -276,14 +276,18 @@ export async function POST(req: Request) {
     (wantsCurrentInformation && assistantId !== "history");
   const wantsCalculation =
     /\b(calcul|calcule|calculer|combien|somme|addition|soustraction|multiplication|division|pourcentage|proportion|équation|derivee|dérivée|intégrale|statistique|moyenne|total|solde|budget prévisionnel|simulation chiffrée|vérifier les chiffres)\b/i.test(latestUserText);
-  // Les outils natifs sont choisis à la demande et jamais appelés simultanément :
-  // Google Search pour la recherche, Code Execution pour les calculs reproductibles.
+  const containsPublicUrl = /https?:\/\/[^\s<>()]+/i.test(latestUserText);
+  // Un outil natif adapté est activé par demande, pour éviter des appels inutiles.
+  // Une URL fournie déclenche URL Context; les recherches déclenchent Google Search;
+  // les demandes numériques non triviales déclenchent Code Execution.
   const nativeTools = engine.provider === "google"
-    ? wantsWebResearch
-      ? [{ type: "google_search" as const }]
-      : wantsCalculation
-        ? [{ type: "code_execution" as const }]
-        : undefined
+    ? containsPublicUrl
+      ? [{ type: "url_context" as const }]
+      : wantsWebResearch
+        ? [{ type: "google_search" as const }]
+        : wantsCalculation
+          ? [{ type: "code_execution" as const }]
+          : undefined
     : undefined;
 
   const assistantProfileInstructions = getAssistantProfileInstructions(assistantId, assistantIntent);
@@ -295,9 +299,11 @@ export async function POST(req: Request) {
     + (felixOperationalContext ? "\n\nDONNÉES OPÉRATIONNELLES FELIX :\n" + felixOperationalContext : "")
     + (nativeTools?.[0]?.type === "google_search"
       ? "\n\nRECHERCHE WEB ACTIVÉE : utilisez Google Search pour les faits récents, les textes en vigueur et les sources officielles. Distinguez la date de publication de la date de l'événement. Citez les titres, autorités, dates et liens des pages réellement consultées. N'inventez aucune référence et signalez toute incertitude."
-      : nativeTools?.[0]?.type === "code_execution"
-        ? "\n\nCALCUL VÉRIFIABLE ACTIVÉ : utilisez Code Execution pour les calculs numériques non triviaux, les tableaux de résultats et les vérifications arithmétiques. Expliquez la méthode et contrôlez la cohérence des unités. Ne prétendez pas exécuter du code si l'outil n'a pas été utilisé."
-        : "");
+      : nativeTools?.[0]?.type === "url_context"
+        ? "\n\nLECTURE D'URL ACTIVÉE : analysez le contenu accessible à l'adresse fournie par l'utilisateur. Vérifiez le titre, l'auteur ou l'autorité, la date et les passages pertinents. Si la page est inaccessible ou incomplète, dites-le et ne devinez pas son contenu."
+        : nativeTools?.[0]?.type === "code_execution"
+          ? "\n\nCALCUL VÉRIFIABLE ACTIVÉ : utilisez Code Execution pour les calculs numériques non triviaux, les tableaux de résultats et les vérifications arithmétiques. Expliquez la méthode et contrôlez la cohérence des unités. Ne prétendez pas exécuter du code si l'outil n'a pas été utilisé."
+          : "");
 
   const apiKey =
     engine.provider === "openai"
