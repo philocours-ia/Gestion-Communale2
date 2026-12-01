@@ -134,8 +134,13 @@ export async function POST(req: Request) {
   const requestedAssistantId = typeof requestPayload?.assistantId === "string"
     ? requestPayload.assistantId
     : "workspace";
-  const assistantId = allowedAssistantIds.has(requestedAssistantId) ? requestedAssistantId : "workspace";
-  const assistantIntent = assistantId === "mia" && requestPayload?.assistantIntent === "civil" ? "civil" : undefined;
+  const safeAssistantId = allowedAssistantIds.has(requestedAssistantId) ? requestedAssistantId : "workspace";
+  // Les anciens identifiants de mathématiques et de référentiel T12 sont des alias de FELIX.
+  const assistantId = safeAssistantId === "maths" || safeAssistantId === "education"
+    ? "felix"
+    : safeAssistantId;
+  // MIA est exclusivement dédiée au parcours des actes de naissance.
+  const assistantIntent = assistantId === "mia" ? "civil" : undefined;
   const messages = requestPayload?.messages as UIMessage[] | undefined;
 
   if (!Array.isArray(messages) || messages.length === 0 || messages.length > 50) {
