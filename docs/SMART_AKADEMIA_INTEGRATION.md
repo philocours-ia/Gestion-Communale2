@@ -102,12 +102,12 @@ Le portail a été adapté pour envoyer les inscriptions élève et professionne
 ## Extensions issues de la branche Merchant Pay
 
 La branche divergente `feature/mvola-merchant-payments` a été conservée sous `integrations/smart-akademia-school/extensions/mvola-merchant-payments/`. Deux modules front-end sont intégrés à la copie runtime :
-- `portal-resilience.js) : les panneaux indépendants du portail promoteur continuent de s'afficher lorsqu'une requête échoue ; les erreurs sont visibles et les demandes financières sont bloquées si le solde ne peut pas être vérifié.
-- `teacher-adhesion-terms.js) : ajoute les conditions d'adhésion enseignant (cotisation annoncée de 5 000 Ar par mois) et requiert le choix « J'accepte » pour poursuivre. Le refus ou l'absence de réponse bloque la candidature. Ce module ne débite ni ne confirme un paiement.
+- `portal-resilience.js` : les panneaux indépendants du portail promoteur continuent de s'afficher lorsqu'une requête échoue ; les erreurs sont visibles et les demandes financières sont bloquées si le solde ne peut pas être vérifié.
+- `teacher-adhesion-terms.js` : ajoute les conditions d'adhésion enseignant (cotisation annoncée de 5 000 Ar par mois) et requiert le choix « J'accepte » pour poursuivre. Le refus ou l'absence de réponse bloque la candidature. Ce module ne débite ni ne confirme un paiement.
 
 Le moteur MVola Merchant Pay et sa migration SQL restent archivés, non activés :
-- Edge Function `supabase/functions/mvola-payments/index.ts) ;
-- proposition de migration `14_MVOLA_MERCHANT_PAYMENTS.sql) ;
+- Edge Function `supabase/functions/mvola-payments/index.ts` ;
+- proposition de migration `14_MVOLA_MERCHANT_PAYMENTS.sql` ;
 - documentation et recette Sandbox.
 
 Le guide source précise que l'écran d'abonnement utilise encore la preuve manuelle et qu'aucun bouton Merchant Pay n'est raccordé au front-end. L'intégration doit être testée en Sandbox et les paramètres API confirmés avant de connecter le paiement. La migration proposée porte le numéro 14, déjà occupé par `14_STABILISATION_MVOLA_ET_CANDIDATURES.sql` dans la branche stabilisée : elle est donc stockée hors du répertoire actif `supabase/migrations/`. Avant activation, il faudra la renuméroter après la migration 14, contrôler les prérequis et faire une recette complète.
