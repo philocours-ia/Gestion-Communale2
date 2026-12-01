@@ -234,7 +234,7 @@ async function handleApplicantSignup(e) {
         await savePendingSignupEvidence(email, draft);
         const { data, error } = await supabaseClient.auth.signUp({
             email, password,
-            options: { data: { full_name: name, phone, account_kind: 'applicant', candidate_type: type, organization_name: draft.organizationName || null, specialty: draft.specialty || null, diploma_level: draft.diplomaLevel || null } }
+            options: { emailRedirectTo: window.location.href, data: { full_name: name, phone, account_kind: 'applicant', candidate_type: type, organization_name: draft.organizationName || null, specialty: draft.specialty || null, diploma_level: draft.diplomaLevel || null } }
         });
         if (error) throw error;
         accountCreated = !!data.user;
