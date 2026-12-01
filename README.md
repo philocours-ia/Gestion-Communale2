@@ -8,7 +8,7 @@ La carte « SMART AKADEMIA SCHOOL » ouvre le portail scolaire complet à `/ense
 
 - Inventaire fonctionnel, séparation Supabase, règles de paiement, limites et procédures : `docs/SMART_AKADEMIA_INTEGRATION.md`.
 - Snapshot upstream retenu : `integrations/smart-akademia-school/upstream-fix-2026-11-16/`.
-- Extensions issues de la branche Merchant Pay non fusionnée : archivées et non activées dans `integrations/smart-akademia-school/extensions/mvola-merchant-payments/`.
+- Correctifs `portal-resilience.js` et `teacher-adhesion-terms.js` de la branche Merchant Pay : intégrés au runtime Smart Akademia. Le moteur Merchant Pay côté serveur, encore non raccordé au formulaire et non testé en Sandbox, reste archivé dans `integrations/smart-akademia-school/extensions/mvola-merchant-payments/`.
 
 Aucune migration Smart Akademia n'est appliquée à la base OMNIA/MIA/Gestion-Communale. La base Smart Akademia existante reste séparée.
 
