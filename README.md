@@ -1,66 +1,99 @@
 # SYGEC-IA • OMNIA
 
-SYGEC-IA est l’écosystème réunissant OMNIA et ses intelligences spécialisées. OMNIA coordonne les expertises de gestion communale, d’enseignement, de recherche documentaire et de rédaction.
+SYGEC-IA réunit trois espaces métier autour d'une intelligence centrale :
 
-## Intelligences spécialisées intégrées
+- **OMNIA** — accueil, orientation et coordination des demandes.
+- **MIORA** — gestion des collectivités territoriales décentralisées (CTD) à Madagascar.
+- **FELIX** — enseignement, cours et suivi pédagogique exclusivement pour Terminale T12 L, T12 S et T12 OSE.
+- **MIA** — accompagnement des demandes relatives aux actes de naissance : copie conforme/renouvellement, préparation d'un nouvel acte et transcription préparatoire d'un jugement supplétif.
 
-- **MIORA — Gestion communale et CTD** : BP, BA, BR, CA, exécution, gouvernance, ressources humaines, patrimoine et performance.
-- **MIORA Maths — Enseignement** : raisonnement, calculs, démonstrations et exercices guidés.
-- **MIA — Philosophie et rédaction** : problématisation, concepts, argumentation, explication de textes, dissertation et rédaction administrative.
-- **OMNIA — Coordination** : orientation de la demande vers l’expertise pertinente et continuité entre les espaces.
+La philosophie et les autres disciplines scolaires relèvent de FELIX, pas de MIA. Les compétences mathématiques et de philosophie T12 sont intégrées dans le profil pédagogique FELIX. Les autres disciplines affichées dans l'Académie restent en préparation tant que leurs ressources et tests ne sont pas achevés.
 
-Le code des agents et de leurs instructions est conservé dans `lib/agents/expertise-modules.ts`. L’espace de travail MIORA est dans `components/miora/miora-workspace.tsx`; l’interface de MIA et l’orchestration sont dans `app/workspace/workspace-client.tsx`.
+## Organisation du code
 
-## Données et bibliothèque MIA
+- Instructions et modules de compétences : `lib/agents/expertise-modules.ts`.
+- Configuration des moteurs et modèles : `lib/agents/conversation-engines.ts`.
+- API conversationnelle : `app/api/chat/route.ts`.
+- Contrôle de santé des intégrations : `app/api/health/route.ts`.
+- Espace métier MIORA : `components/miora/miora-workspace.tsx`.
+- Espace pédagogique FELIX : `components/felix/felix-workspace.tsx`.
+- Accueil public : `components/home/omnia-home.tsx`.
+- Orchestration des espaces connectés : `app/workspace/workspace-client.tsx`.
 
-Le projet réutilise le projet Supabase MIA déjà existant, plutôt que de recopier son corpus dans l’ancienne base Gestion-Communale. Au moment de l’intégration, la bibliothèque partagée contenait **12 sources et 24 extraits indexés**. Les sources restent dans Supabase, avec leurs références, articles/pages, catégories, niveaux de vérification et réserves d’applicabilité. Les 12 références sont :
+## Données et bibliothèque documentaire
 
+L'application réutilise le projet Supabase de l'ancienne application MIA comme backend. La bibliothèque documentaire y conserve les sources, extraits, références et statuts de vérification. Le nombre de sources mentionné dans les anciens documents est un instantané daté de l'intégration, et non une garantie du nombre actuel.
+
+Les références juridiques doivent être vérifiées dans leur version intégrale, avec leurs éventuels textes modificatifs et leur applicabilité à la catégorie de CTD concernée. Les extraits indexés ne remplacent pas les textes officiels complets.
+
+Les sources recensées au moment de l'intégration comprenaient notamment :
 1. Arrêté PCOP CTD n°20.765/2007/MFB/CSC/07.
 2. Décret n°2015-959 relatif à la gestion budgétaire et financière des CTD.
 3. Décret n°2018-162 relatif aux avantages et indemnités des responsables communaux.
 4. Décret n°2018-427 modificatif.
-5. Loi n°2018-027 relative à l’état civil.
-6. Loi n°2026-001 sur l’enregistrement dérogatoire des naissances pendant l’enrôlement biométrique de masse.
+5. Loi n°2018-027 relative à l'état civil.
+6. Loi n°2026-001 sur l'enregistrement dérogatoire des naissances pendant l'enrôlement biométrique de masse.
 7. Loi organique n°2014-018 relative aux CTD.
-8. Manuel de procédures administratives à l’usage des Communes.
+8. Manuel de procédures administratives à l'usage des Communes.
 9. Manuel de procédures budgétaires CR1, Communes urbaines et Régions.
 10. Manuel de procédures budgétaires CR2.
 11. Manuel de procédures comptables CR2.
-12. Annonce relative au Manuel national de l’état civil (version et diffusion à confirmer).
+12. Annonce relative au Manuel national de l'état civil, dont la version et la diffusion doivent être confirmées.
 
-Les statuts `historical_reference`, `amended`, `scope_limited` et `needs_review` sont conservés : une référence ne doit pas être présentée comme applicable à toutes les communes ni comme texte en vigueur sans vérification. Le corpus n’est pas une copie intégrale des PDF : il contient des métadonnées et des extraits documentaires référencés.
+Les statuts `historical_reference`, `amended`, `scope_limited` et `needs_review` doivent rester visibles : aucune référence ne doit être présentée comme actuellement applicable à toutes les communes sans vérification.
 
-Le projet Supabase MIA est conservé et utilisé comme backend de l’application intégrée. Son schéma et ses politiques RLS sont documentés dans `supabase/`. La base Gestion-Communale préexistante n’est pas utilisée comme backend de cette intégration.
+## Limites fonctionnelles à connaître
 
-## Interface communale historique
+### MIORA
+Les formulaires métier sont actuellement un espace de préparation. Les brouillons sont enregistrés dans le navigateur de l'utilisateur, sur cet appareil ; ils ne sont pas synchronisés avec Supabase ni chiffrés au niveau applicatif. Utiliser uniquement des données fictives dans cette version. Exporter régulièrement les brouillons. Le prototype historique `/gestion-communale.html` reste accessible séparément et ne partage pas ses données avec MIORA.
 
-L’interface HTML existante a été conservée dans `public/gestion-communale.html` et reste accessible à `/gestion-communale.html`. Elle ne synchronise pas automatiquement ses données locales avec les brouillons MIORA ni avec Supabase.
+Les formulaires ne constituent pas encore un moteur comptable réglementaire complet. Les calculs normatifs, nomenclatures contrôlées, données de référence, maquettes ministérielles et impressions officielles doivent encore être développés et testés.
 
-## Limites importantes conservées de la source MIA
+### FELIX
+Les parcours autorisés sont exclusivement Terminale T12 L, T12 S et T12 OSE. Les inscriptions et paiements numériques ne remplacent pas une inscription scolaire officielle. Un justificatif MVola déposé doit être vérifié par un gestionnaire habilité avant validation du paiement et émission du ticket. Les activités et notes internes ne sont pas des résultats scolaires officiels.
 
-- Les formulaires métier MIORA forment un espace de préparation et de brouillons locaux ; ils ne constituent pas encore un moteur comptable réglementaire complet.
-- Les brouillons MIORA sont actuellement stockés dans le navigateur par utilisateur ; ils ne sont ni chiffrés ni synchronisés. N’y saisir aucune donnée personnelle réelle, donnée de paie ou dossier confidentiel.
-- Les modèles et actes d’état civil générés restent des projets soumis à vérification et validation humaines. L’IA ne signe pas, n’authentifie pas et n’attribue pas de numéro officiel.
-- Les sources juridiques doivent être relues dans leur version intégrale et à la lumière des textes modificatifs et du classement exact de la CTD.
-- Le module Académie affiche les disciplines et parcours T12 prévus ; seules les expertises signalées comme intégrées sont à considérer comme disponibles.
-- Les dossiers personnels, les données de profil et les identifiants secrets ne sont pas copiés dans le dépôt Git.
+Les contenus des programmes doivent être datés et comparés aux PE/RAPE applicables à l'année scolaire concernée. Une édition ancienne ne doit pas être présentée comme celle de l'année courante sans vérification.
 
-## Configuration Vercel
+### MIA
+MIA accompagne uniquement les démarches liées aux actes de naissance dans la version actuelle. Les actes de mariage, décès et adoption ne sont pas couverts par le parcours MIA intégré. Les actes produits sont des projets : l'IA ne délivre, ne numérote, ne signe, n'authentifie et ne valide aucun acte officiel. Ces opérations restent réservées à l'officier d'état civil habilité.
 
-Variables publiques nécessaires :
-- `NEXT_PUBLIC_APP_URL`
+### Historique des conversations
+Les messages sont conservés en mémoire dans l'interface pendant la session ouverte et lors des changements d'assistant dans cette session. L'enregistrement persistant dans les tables `conversations` et `messages` n'est pas encore raccordé à l'API de chat. Après déconnexion ou rechargement, l'historique peut donc être perdu.
+
+## Supabase et sécurité
+
+Les tables publiques actuelles ont RLS activé. Les politiques des profils, documents, brouillons, cours, inscriptions, paiements, tickets et ressources pédagogiques encadrent les accès selon l'utilisateur ou le rôle autorisé. Les buckets `mia-documents` et `felix-payment-proofs` sont privés.
+
+Les clés secrètes ne doivent jamais être placées dans GitHub, dans une variable `NEXT_PUBLIC_*`, dans le navigateur ou dans les messages. Ne pas utiliser de données personnelles réelles dans les brouillons MIORA tant que leur synchronisation et leur protection applicative ne sont pas finalisées.
+
+Le contrôle Supabase a signalé que la protection des mots de passe compromis est désactivée. Elle doit être activée dans les paramètres Auth du projet Supabase par son responsable.
+
+## Moteur conversationnel
+
+Le code utilise l'API Interactions de Google Gen AI. Le modèle Gemini par défaut est `gemini-4-hydrogen`; `gemini-4-carbon` est également autorisé dans le code. La variable serveur `GOOGLE_API_KEY` doit être présente dans Vercel pour que les assistants puissent répondre. Tant que cette clé est absente, `/api/health` signale l'intégration IA comme en attente et l'API de chat renvoie une erreur de configuration.
+
+OpenAI est disponible comme fournisseur alternatif dans le code, mais n'est pas activé par défaut. L'identifiant `OPENAI_PROJECT_ID` n'est pas une clé API. L'utilisation d'une API externe peut entraîner une facturation distincte ; la création du compte API, les clés et les plafonds de dépenses doivent être gérés par un parent/tuteur ou un responsable autorisé.
+
+Variables principales :
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
-
-Moteur IA côté serveur :
+- `SUPABASE_URL`
+- `SUPABASE_PUBLISHABLE_KEY`
+- `SUPABASE_JWKS_URL`
 - `MIA_PROVIDER`
 - `MIA_MODEL`
-- `OPENAI_API_KEY` ou `ANTHROPIC_API_KEY`
+- `GOOGLE_API_KEY` (secret serveur Gemini)
+- `OPENAI_API_KEY` (secret serveur facultatif)
+- `OPENAI_PROJECT_ID` (identifiant de projet, non secret)
 
-Les clés fournisseur restent des secrets Vercel côté serveur et ne doivent jamais être ajoutées au dépôt. Tant qu’aucune clé de fournisseur n’est configurée, le statut de l’IA demeure en attente et les conversations ne peuvent pas produire de réponse.
+## Déploiement
 
-Le domaine `https://sygec-ia.vercel.app` doit être ajouté dans Supabase Auth comme Site URL et URL de redirection autorisée vers `/auth/callback`.
+Le projet est déployé sur Vercel depuis la branche principale du dépôt `philocours-ia/Gestion-Communale2`. Après chaque modification, vérifier la compilation, le résultat du déploiement et les réponses de `/api/health`, puis tester les trois parcours métier dans le navigateur.
 
-## Références de migration
+Le domaine de production doit être autorisé dans Supabase Auth comme Site URL et dans les URL de redirection pour `/auth/callback`.
 
-Les inventaires complets et les limites connues de la migration MIORA sont conservés dans `docs/MIA/`. Le code source de l’application MIA d’origine reste également dans son dépôt séparé : `https://github.com/philocours-ia/MIA`.
+## Documents d'historique
+
+Les fichiers de `docs/MIA/` retracent l'intégration initiale de MIA et MIORA. Ils peuvent contenir des noms ou périmètres historiques : l'architecture actuelle décrite dans ce README et les profils actifs dans `lib/agents/expertise-modules.ts` prévalent.
+
+Le dépôt source MIA d'origine est conservé séparément : `https://github.com/philocours-ia/MIA`.
