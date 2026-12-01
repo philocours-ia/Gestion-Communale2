@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
-import "./fantasy-theme.css";
 
 export const metadata: Metadata = {
   title: "SYGEC-IA • OMNIA — Gestion CTD, enseignement et accompagnement citoyen.",
