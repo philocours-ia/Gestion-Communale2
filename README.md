@@ -2,6 +2,16 @@
 
 SYGEC-IA est l’écosystème réunissant OMNIA et ses intelligences spécialisées. OMNIA coordonne les expertises de gestion communale, d’enseignement, de recherche documentaire et de rédaction.
 
+## Espace pédagogique — Smart Akademia School
+
+La carte « SMART AKADEMIA SCHOOL » ouvre le portail scolaire complet à `/enseignement`. La copie runtime est servie depuis `public/smart-akademia/`, avec ses propres rôles, son authentification et son projet Supabase dédiés. FELIX reste l'assistant pédagogique conversationnel OMNIA pour Terminale T12 ; il complète la plateforme, mais ne remplace plus les portails et la gestion scolaire de Smart Akademia.
+
+- Inventaire fonctionnel, séparation Supabase, règles de paiement, limites et procédures : `docs/SMART_AKADEMIA_INTEGRATION.md`.
+- Snapshot upstream retenu : `integrations/smart-akademia-school/upstream-fix-2026-11-16/`.
+- Correctifs `portal-resilience.js` et `teacher-adhesion-terms.js` de la branche Merchant Pay : intégrés au runtime Smart Akademia. Le moteur Merchant Pay côté serveur, encore non raccordé au formulaire et non testé en Sandbox, reste archivé dans `integrations/smart-akademia-school/extensions/mvola-merchant-payments/`.
+
+Aucune migration Smart Akademia n'est appliquée à la base OMNIA/MIA/Gestion-Communale. La base Smart Akademia existante reste séparée.
+
 ## Intelligences spécialisées intégrées
 
 - **MIORA — Gestion communale et CTD** : BP, BA, BR, CA, exécution, gouvernance, ressources humaines, patrimoine et performance.
