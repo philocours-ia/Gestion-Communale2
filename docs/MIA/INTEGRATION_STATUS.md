@@ -1,37 +1,46 @@
-# Intégration de MIA dans SYGEC-IA
+# État actuel de l'intégration OMNIA
 
-Date de l'intégration : 23 novembre 2026.
-Source : `philocours-ia/MIA`, branche `main`, commit source `203e3e7b95d8b2b35590bb8e824de773ed4b6b9e`.
+Dernière mise à jour : 1er décembre 2026.
 
-## Conservation du projet source
+> Ce document remplace les anciennes descriptions de rôles. Les mentions « MIA philosophie », « MIORA Maths » et autres répartitions antérieures correspondent à l'architecture historique de la migration et ne décrivent plus les assistants actifs.
 
-Le dépôt MIA et son projet Vercel d'origine ne sont pas supprimés ni modifiés. Le code de l'application, les composants spécialisés, les instructions d'expertise, les schémas, les migrations et les documents de migration sont intégrés au dépôt SYGEC-IA.
+## Architecture active
 
-## Backend conservé
+- **OMNIA** : accueil, orientation et coordination.
+- **MIORA** : gestion communale et des collectivités territoriales décentralisées (CTD).
+- **FELIX** : enseignement et suivi pédagogique, exclusivement Terminale T12 L, T12 S et T12 OSE. Les compétences scolaires de mathématiques et de philosophie sont rattachées à FELIX.
+- **MIA** : accompagnement des demandes et préparation des projets d'actes de naissance. Les actes de mariage, décès et adoption ne sont pas couverts par le parcours actuellement intégré.
 
-L'application SYGEC-IA est raccordée au projet Supabase MIA existant (PostgreSQL 17). Les tables de la bibliothèque documentaire y contenaient 12 sources et 24 extraits indexés. Les 12 sources listées dans le README gardent leurs statuts de vérification et leurs réserves.
+Les fonctions de recherche, bibliothèque, rédaction documentaire, finances de plateforme et historique constituent des espaces secondaires. Elles ne doivent pas être présentées comme des services opérationnels lorsqu'elles ne sont pas encore raccordées à leurs données ou interfaces réelles.
 
-Les comptes, profils et politiques RLS restent dans ce projet Supabase. Aucun document privé, profil personnel ou secret n'est exporté dans Git. Le backend MIA existant est préféré à l'ancienne base Gestion-Communale : cette dernière a un avertissement de sécurité portant sur une fonction SECURITY DEFINER accessible par les rôles anon et authenticated.
+## Socle technique
 
-## Éléments d'interface et de code intégrés
+- Application Next.js App Router.
+- Authentification Supabase et sessions protégées.
+- Vérification du JWT côté serveur pour l'API de conversation.
+- Politiques RLS activées sur les 16 tables du schéma public contrôlées lors de l'audit.
+- Buckets privés `mia-documents` et `felix-payment-proofs`.
+- Bibliothèque documentaire partagée dans Supabase.
+- API de chat avec profils et instructions spécifiques aux assistants.
+- Contrôle `/api/health` distinguant désormais état opérationnel et intégrations en attente.
 
-- Application App Router Next.js, authentification Supabase, proxy de session, espace de travail.
-- OMNIA comme intelligence de coordination.
-- MIORA CTD et MIORA Maths.
-- MIA philosophie et rédaction.
-- Instructions d'expertise, bibliothèque documentaire et API de conversation.
-- Espace métier MIORA et ses groupes de formulaires.
-- Schéma de base, migrations, types TypeScript et documents d'inventaire.
-- Ancienne interface communale HTML conservée à `/gestion-communale.html`.
+## Limites connues
 
-## Ce qui n'est pas présenté comme terminé
+- Les brouillons métier MIORA sont conservés dans le navigateur sur l'appareil courant ; ils ne sont pas synchronisés avec Supabase.
+- L'interface HTML historique `/gestion-communale.html` reste séparée et ne synchronise pas ses données avec MIORA.
+- L'historique de conversation n'est pas encore persisté dans les tables `conversations` et `messages`. Les messages ne sont disponibles que pendant la session en cours.
+- Les formulaires MIORA sont des outils de préparation et ne constituent pas encore un moteur comptable réglementaire complet.
+- Les projets d'actes de naissance nécessitent toujours la vérification et la validation d'un officier d'état civil habilité.
+- Les contenus FELIX doivent être confrontés aux PE/RAPE et calendriers officiels correspondant à l'année scolaire concernée. Les ressources anciennes ne doivent pas être présentées comme la version en vigueur sans vérification.
+- Les disciplines T12 marquées « À préparer » dans l'Académie ne sont pas des modules finalisés.
 
-La migration n'élargit pas artificiellement la portée fonctionnelle des fondations existantes. Les calculs normatifs complets, les nomenclatures contrôlées, les maquettes ministérielles d'impression, les 1 695 fiches communales validées, la synchronisation serveur des brouillons MIORA, les modules de paiement et l'interface opérationnelle de l'état civil restent à compléter et tester.
+## Configuration hors Git
 
-Les brouillons MIORA restent locaux au navigateur. L'application les étiquette comme brouillons et recommande de n'utiliser que des données fictives. Le module d'état civil prépare des documents de travail ; toute validation légale demeure humaine.
+- L'API Gemini nécessite la variable secrète serveur `GOOGLE_API_KEY` dans Vercel.
+- Le modèle Gemini par défaut du code est `gemini-4-hydrogen`; `gemini-4-carbon` est également autorisé.
+- OpenAI reste une alternative facultative. `OPENAI_PROJECT_ID` seul ne permet pas d'appeler l'API : une clé API secrète serait nécessaire pour activer ce fournisseur.
+- La protection des mots de passe compromis est désactivée dans Supabase Auth et doit être activée par le responsable du projet.
 
-## Actions de configuration restant hors Git
+## Notes historiques
 
-1. Définir dans Supabase Auth le Site URL `https://sygec-ia.vercel.app` et autoriser `https://sygec-ia.vercel.app/auth/callback`.
-2. Configurer dans Vercel un secret `OPENAI_API_KEY` ou `ANTHROPIC_API_KEY` pour activer le moteur de conversation. Aucun secret n'est ajouté au dépôt.
-3. Vérifier les flux d'inscription/connexion, l'accès bibliothèque, le routage agent et la fonction `/api/health` après déploiement.
+La conservation du dépôt source MIA, la migration initiale des formulaires MIORA, la bibliothèque documentaire et les premiers écrans restent retracés dans les documents d'archive de `docs/MIA/`. Ces documents historiques ne prévalent pas sur les profils actifs et le présent état.
