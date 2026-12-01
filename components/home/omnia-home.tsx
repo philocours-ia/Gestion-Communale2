@@ -48,7 +48,7 @@ export default function OmniaHome() {
         <Link href="/" className="active"><Icon name="home"/>Accueil</Link>
         <Link href={links.miora}><Icon name="building"/>Gestion CTD<small>MIORA</small></Link>
         <Link href={links.felix}><Icon name="school"/>Enseignement<small>FELIX · T12</small></Link>
-        <Link href={links.mia}><Icon name="document"/>Demande d’Acte d’État Civil<small>MIA</small></Link>
+        <Link href={links.mia}><Icon name="document"/>Acte de naissance<small>MIA</small></Link>
       </nav>
       <div className="omnia-rail-separator"/>
       <nav className="omnia-rail-meta" aria-label="Informations">
