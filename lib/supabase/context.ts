@@ -7,18 +7,6 @@ import type { SupabaseEnv } from "@supabase/server";
 import { cookies } from "next/headers";
 import type { Database } from "@/types/database";
 
-type ContextResult =
-  | {
-      data: {
-        supabase: ReturnType<typeof createContextClient>;
-        userClaims: Record<string, unknown>;
-        jwtClaims: Record<string, unknown>;
-        authMode: string;
-      };
-      error: null;
-    }
-  | { data: null; error: Error };
-
 function resolveServerEnv(): Partial<SupabaseEnv> {
   const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
   const publishableKey =
@@ -57,7 +45,7 @@ async function loadJwks(url: string): Promise<SupabaseEnv["jwks"]> {
  * La session cookie est d'abord lue par @supabase/ssr, puis le JWT est
  * vérifié cryptographiquement par @supabase/server avant toute requête métier.
  */
-export async function createVerifiedSupabaseContext(): Promise<ContextResult> {
+export async function createVerifiedSupabaseContext() {
   const baseEnv = resolveServerEnv();
 
   if (!baseEnv.url || !baseEnv.publishableKeys?.default) {
